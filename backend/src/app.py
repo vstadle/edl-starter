@@ -248,12 +248,13 @@ async def delete_task(task_id: str, db: Session = Depends(get_db)):
 
     Comportement attendu (c'est ce que vos tests test_delete_* doivent vérifier) :
     - 404 si la tâche n'existe pas (même message que get_task) ;
-    - sinon, la tâche est retirée de tasks_db et la réponse est vide (204).
+    - sinon, la tâche est supprimée de la base et la réponse est vide (204).
 
     Indice : get_task(), plus haut dans ce fichier, vérifie déjà si une tâche existe.
     """
-    await get_task(task_id)  # lève déjà une HTTPException 404 si la tâche n'existe pas
-    del tasks_db[task_id]
+    task = await get_task(task_id, db)  # lève déjà une HTTPException 404 si la tâche n'existe pas
+    db.delete(task)
+    db.commit()
     logger.info(f"Task deleted successfully: {task_id}")
 
 
